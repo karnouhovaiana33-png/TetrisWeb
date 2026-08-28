@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Тетрис</title>
+<style>
+  body{margin:0;background:#111;color:#fff;font:20px Arial;text-align:center}canvas{border:3px solid #555;background:#000}p{margin:10px}
+</style>
+<h1>Тетрис</h1><p>Счёт: <b id="s">0</b></p><canvas id="c" width="240" height="400"></canvas>
+<p>← → двигать · ↑ вращать · ↓ ускорить · пробел сбросить</p>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),W=12,H=20,S=20,
+shapes=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],
+colors=['#000','#0ff','#ff0','#b4f','#48f','#f90','#0f6','#f33'];
+let board=Array.from({length:H},()=>Array(W).fill(0)),score=0,p;
+function newPiece(){let n=Math.random()*7|0;p={a:shapes[n],x:W/2-2|0,y:0,n:n+1};if(hit())reset()}
+function hit(){return p.a.some((r,y)=>r.some((v,x)=>v&&(p.y+y>=H||p.x+x<0||p.x+x>=W||board[p.y+y]?.[p.x+x]))) }
+function move(dx,dy){p.x+=dx;p.y+=dy;if(hit()){p.x-=dx;p.y-=dy;if(dy){p.a.forEach((r,y)=>r.forEach((v,x)=>v&&(board[p.y+y][p.x+x]=p.n)));clear();newPiece()}return false}return true}
+function clear(){for(let y=H-1;y>=0;y--)if(board[y].every(Boolean)){board.splice(y,1);board.unshift(Array(W).fill(0));score+=100;s.textContent=score;y++}}
+function rotate(){let a=p.a;p.a=a[0].map((_,i)=>a.map(r=>r[i]).reverse());if(hit())p.a=a}
+function reset(){board=Array.from({length:H},()=>Array(W).fill(0));score=0;s.textContent=0;newPiece()}
+function draw(){x.clearRect(0,0,c.width,c.height);[...board].forEach((r,y)=>r.forEach((v,i)=>v&&box(i,y,v)));p.a.forEach((r,y)=>r.forEach((v,i)=>v&&box(p.x+i,p.y+y,p.n)));requestAnimationFrame(draw)}
+function box(a,b,n){x.fillStyle=colors[n];x.fillRect(a*S,b*S,S-1,S-1)}
+onkeydown=e=>{if(e.key==='ArrowLeft')move(-1,0);if(e.key==='ArrowRight')move(1,0);if(e.key==='ArrowDown')move(0,1);if(e.key==='ArrowUp')rotate();if(e.code==='Space')while(move(0,1));e.preventDefault()};
+newPiece();setInterval(()=>move(0,1),500);draw();
+</script>
+</html>
